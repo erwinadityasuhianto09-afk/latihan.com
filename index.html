@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Sistem Imun & Limfa - Anti Remedial</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .quiz-card {
+            background: #fafafa;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            padding: 12px 15px;
+            border-radius: 6px;
+            text-align: left;
+            font-size: 1em;
+            cursor: pointer;
+            transition: Lech 0.2s ease;
+        }
+        .option-btn:hover:not([disabled]) {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+        }
+        .option-btn[disabled] {
+            cursor: not-allowed;
+        }
+        .correct {
+            background-color: #def7ec !important;
+            border-color: #31c48d !important;
+            color: #03543f !important;
+            font-weight: bold;
+        }
+        .wrong {
+            background-color: #fde8e8 !important;
+            border-color: #f98080 !important;
+            color: #9b1c1c !important;
+        }
+        .explanation {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            border-radius: 4px;
+            display: none;
+            font-size: 0.95em;
+            color: #1e3a8a;
+        }
+        #result-box {
+            text-align: center;
+            padding: 20px;
+            background: #e0f2fe;
+            border-radius: 8px;
+            margin-top: 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #0369a1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛡️ Kuis Sistem Imun & Limfa</h1>
+    <div class="subtitle">Bahan Latihan Mandiri - Jawab Semua Soal untuk Melihat Skor Akhir!</div>
+    
+    <div id="quiz-wrapper"></div>
+    
+    <div id="result-box">Skor Kamu: <span id="score">0</span> / 30</div>
+</div>
+
+<script>
+const quizData = [
+    {
+        q: "Manakah di bawah ini yang BUKAN merupakan fungsi utama dari sistem imun tubuh manusia berdasarkan dokumen biologis?",
+        options: [
+            "Pertahanan dari serangan patogen invasif",
+            "Melindungi tubuh dari agen asing di lingkungan eksternal",
+            "Memetakan dan mengedarkan sari makanan makro ke seluruh tubuh",
+            "Menyingkirkan sel-sel yang rusak untuk pertumbuhan sel baru",
+            "Mengenali dan menghancurkan sel mutan seperti sel kanker"
+        ],
+        correct: 2,
+        exp: "Fungsi utama sistem imun meliputi pertahanan patogen, perlindungan luar, pembersihan sel rusak, perbaikan jaringan, dan penghancuran sel mutan. Mengedarkan sari makanan adalah tugas sistem sirkulasi."
+    },
+    {
+        q: "Kulit, membran mukosa, rambut hidung, silia, serta cairan sekresi seperti air mata dan keringat merupakan komponen penyusun dari...",
+        options: [
+            "Pertahanan Lapis Pertama (Imunitas Nonspesifik)",
+            "Pertahanan Lapis Kedua (Imunitas Nonspesifik)",
+            "Pertahanan Lapis Ketiga (Imunitas Spesifik)",
+            "Sistem Kekebalan Humoral Khusus",
+            "Sistem Kekebalan Seluler Spesifik"
+        ],
+        correct: 0,
+        exp: "Lapis pertama bertindak sebagai tembok fisik dan kimia terluar tubuh yang mencegah patogen masuk ke dalam jaringan."
+    },
+    {
+        q: "Apabila patogen berhasil menembus barier kulit dan masuk ke jaringan tubuh, sistem imun akan mengaktifkan pertahanan lapis kedua yang terdiri atas...",
+        options: [
+            "Limfosit B, Limfosit T, dan Antibodi",
+            "Inflamasi, Sel-sel fagosit, dan Protein antimikroba",
+            "Sel B Plasma, Sel B Memori, dan Sel T Helper",
+            "Kulit, Membran mukosa, dan cairan lambung",
+            "Duktus limfatikus dan nodus limfe"
+        ],
+        correct: 1,
+        exp: "Pertahanan lapis kedua (internal nonspesifik) melibatkan proses peradangan (inflamasi), aksi sel pemakan kuman (fagosit), dan protein antimikroba."
+    },
+    {
+        q: "Mengapa imunitas humoral (Limfosit B) dikelompokkan ke dalam kategori pertahanan imunitas spesifik?",
+        options: [
+            "Karena menyerang semua jenis mikroba tanpa membedakan jenisnya",
+            "Karena memproduksi antibodi khusus yang dilepaskan ke cairan tubuh untuk melawan patogen ekstraseluler tertentu",
+            "Karena bekerja dengan cara menelan kuman melalui pembentukan kaki semu",
+            "Karena langsung menghancurkan sel tubuh yang tertular virus lewat lisis",
+            "Karena sudah aktif sejak bayi lahir tanpa memerlukan paparan antigen"
+        ],
+        correct: 1,
+        exp: "Imunitas humoral dipimpin oleh sel B yang membuat antibodi spesifik untuk melumpuhkan patogen bebas di luar sel (ekstraseluler) pada cairan tubuh."
+    },
+    {
+        q: "Seorang pasien sembuh dari infeksi virus. Sel imun manakah yang berfungsi mengontrol dan menghentikan respons imun agar pasukan imun tidak menyerang sel sehat tubuh sendiri?",
+        options: [
+            "Sel B Plasma",
+            "Sel T Sitotoksik (CD8+)",
+            "Sel T Regulator",
+            "Sel NK (Natural Killer)",
+            "Makrofag"
+        ],
+        correct: 2,
+        exp: "Sel T Regulator berfungsi menekan respons imun setelah infeksi reda guna mencegah kerusakan sel sehat dan menghindari penyakit autoimun."
+    },
+    {
+        q: "Berdasarkan rumus kecocokan ikatan molekul penanda sel, Sel T Sitotoksik (CD8+) akan berikatan secara spesifik dengan...",
+        options: [
+            "MHC Kelas I",
+            "MHC Kelas II",
+            "Epitop Bebas",
+            "Hapten Alergi",
+            "Antibodi IgE"
+        ],
+        correct: 0,
+        exp: "Ingat rumus mutlak dari dokumen: MHC I x CD8 = 8. Maka MHC Kelas I berikatan dengan sel T Sitotoksik."
+    },
+    {
+        q: "Perhatikan tahapan fagositosis berikut:\n1. Penelanan mikroba oleh kaki semu\n2. Penempelan mikroba pada sel fagosit\n3. Pengeluaran sisa mikroba lewat eksositosis\n4. Penyatuan vesikula dengan lisosom membentuk fagolisosom\n5. Penghancuran mikroba oleh enzim pencerna\n\nUrutan mekanisme fagositosis yang benar adalah...",
+        options: [
+            "2 - 1 - 4 - 5 - 3",
+            "2 - 4 - 1 - 5 - 3",
+            "1 - 2 - 4 - 5 - 3",
+            "2 - 1 - 5 - 4 - 3",
+            "1 - 4 - 2 - 5 - 3"
+        ],
+        correct: 0,
+        exp: "Alur fagositosis: Penempelan (2) -> Penelanan membentuk vesikula (1) -> Penyatuan dengan Lisosom (4) -> Penghancuran oleh enzim (5) -> Eksositosis sisa kuman (3)."
+    },
+    {
+        q: "Saat terjadi luka, makrofag akan mengeluarkan sinyal kimia berupa Histamin, Bradikin, dan Prostaglandin. Efek langsung dari pelepasan zat kimia tersebut pada pembuluh darah lokal adalah...",
+        options: [
+            "Penyempitan kapiler darah agar kuman tidak menyebar",
+            "Vasodilatasi (pelebaran) kapiler dan peningkatan permeabilitas kapiler darah",
+            "Penghentian total aliran darah ke lokasi luka",
+            "Pembentukan selubung mielin baru di sekitar luka",
+            "Penurunan drastis produksi sel darah putih"
+        ],
+        correct: 1,
+        exp: "Sinyal kimia radang menyebabkan vasodilatasi dan kapiler menjadi lebih berpori (permeabel) agar sel imun bisa keluar mendatangi lokasi luka."
+    },
+    {
+        q: "Proses migrasi sel Monosit dan Neutrofil yang bergerak menembus keluar dinding kapiler darah demi mencapai jaringan yang terinfeksi disebut...",
+        options: [
+            "Kemotaksis",
+            "Opsonisasi",
+            "Diapedesis",
+            "Sitolisis",
+            "Apoptosis"
+        ],
+        correct: 2,
+        exp: "Diapedesis adalah kemampuan sel darah putih merayap keluar menembus pori-pori dinding kapiler darah menuju jaringan yang cedera."
+    },
+    {
+        q: "Jenis protein antimikroba yang dilepaskan oleh sel yang telah terinfeksi virus dengan tujuan memperingatkan sel tetangga agar menghambat replikasi virus dinamakan...",
+        options: [
+            "Komplemen",
+            "Interferon",
+            "Lisosim",
+            "Laktoferin",
+            "C-Reactive Protein"
+        ],
+        correct: 1,
+        exp: "Interferon adalah protein khusus yang bertindak sebagai sistem alarm seluler untuk melindungi sel sehat di sekitarnya dari infeksi virus."
+    },
+    {
+        q: "Protein komplemen menghancurkan bakteri melalui proses opsonisasi. Yang dimaksud dengan opsonisasi adalah...",
+        options: [
+            "Melubangi dinding bakteri hingga cairan masuk dan sel pecah",
+            "Menyelubungi/menandai permukaan patogen agar memikat dan mudah dilahap oleh sel fagosit",
+            "Mematikan fungsi replikasi DNA virus secara intraseluler",
+            "Memicu penyusutan sel secara terprogram tanpa inflamasi",
+            "Mengikat zat besi agar metabolisme bakteri terhenti"
+        ],
+        correct: 1,
+        exp: "Opsonisasi artinya 'membumbui' atau menandai kuman dengan protein opsonin/komplemen sehingga sel fagosit (seperti makrofag) bisa mengenalinya dengan cepat."
+    },
+    {
+        q: "Mengapa protein Laktoferin sangat efektif dalam menghambat laju pertumbuhan dan perkembangan bakteri patogen?",
+        options: [
+            "Karena memotong rantai peptidoglikan dinding sel bakteri",
+            "Karena mengikat zat besi sehingga bakteri kekurangan nutrisi esensial untuk metabolismenya",
+            "Karena melubangi membran fosfolipid bakteri",
+            "Karena memicu sel mast mengeluarkan zat histamin",
+            "Karena menginduksi proses nekrosis pada bakteri"
+        ],
+        correct: 1,
+        exp: "Bakteri membutuhkan zat besi gratis untuk berkembang biak. Laktoferin mengikat zat besi tersebut sehingga bakteri 'kelaparan' dan tidak bisa membelah diri."
+    },
+    {
+        q: "Zat kimia asing berukuran kecil yang aslinya tidak dikenali oleh sistem imun, tetapi dapat memicu respons imun/alergi jika berikatan dengan protein pembawa di dalam tubuh disebut...",
+        options: [
+            "Epitop",
+            "Hapten",
+            "Interferon",
+            "Opsonin",
+            "Defensin"
+        ],
+        correct: 1,
+        exp: "Hapten adalah molekul kecil non-imunogenik yang baru bisa memicu respons imun (menjadi antigenik) jika menempel pada molekul pembawa (carrier)."
+    },
+    {
+        q: "Jenis antibodi yang persentasenya paling melimpah di dalam darah dan merupakan satu-satunya antibodi yang mampu menembus plasenta ibu untuk melindungi janin adalah...",
+        options: [
+            "IgA",
+            "IgM",
+            "IgD",
+            "IgE",
+            "IgG"
+        ],
+        correct: 4,
+        exp: "IgG adalah antibodi mayoritas (75-80%) dan satu-satunya yang bisa melewati plasenta untuk menyalurkan kekebalan pasif alami dari ibu ke bayi."
+    },
+    {
+        q: "Seorang bayi mendapatkan kekebalan tubuh dari air susu ibu (ASI) yang kaya akan kandungan imunoglobulin. Jenis antibodi dominan yang terdapat pada ASI dan cairan sekresi lainnya adalah...",
+        options: [
+            "IgA",
+            "IgG",
+            "IgM",
+            "IgE",
+            "IgD"
+        ],
+        correct: 0,
+        exp: "IgA bertugas menjaga area mukosa tubuh dan terkandung banyak pada sekresi eksternal seperti ASI, air mata, air liur, dan lendir."
+    },
+    {
+        q: "Ketika seseorang mengalami bersin-bersin, mata berair, dan gatal setelah menghirup serbuk sari kembang, antibodi yang bertanggung jawab memicu sel mast melepaskan histamin tersebut adalah...",
+        options: [
+            "IgM",
+            "IgD",
+            "IgE",
+            "IgA",
+            "IgG"
+        ],
+        correct: 2,
+        exp: "IgE adalah antibodi utama dalam reaksi alergi (hipersensitivitas). IgE berikatan dengan sel mast dan memicu pelepasan histamin."
+    },
+    {
+        q: "Mekanisme pengikatan antibodi di mana antibodi menempel langsung dan memblokir sisi aktif (epitop) virus agar tidak bisa menginfeksi sel tubuh disebut...",
+        options: [
+            "Aglutinasi",
+            "Presipitasi",
+            "Netralisasi",
+            "Fiksasi Komplemen",
+            "Sitolisis"
+        ],
+        correct: 2,
+        exp: "Netralisasi terjadi ketika antibodi menutup wilayah aktif patogen atau racun sehingga kehilangan kemampuan merusak/menginfeksi."
+    },
+    {
+        q: "Jika antibodi mengikat molekul-molekul antigen yang terlarut di dalam cairan tubuh hingga membentuk gumpalan padat yang mengendap, mekanisme ini dinamakan...",
+        options: [
+            "Aglutinasi",
+            "Presipitasi",
+            "Netralisasi",
+            "Opsonisasi",
+            "Diapedesis"
+        ],
+        correct: 1,
+        exp: "Presipitasi adalah pengendapan antigen terlarut akibat ikatan silang dengan antibodi. Berbeda dengan Aglutinasi yang menggumpalkan sel/antigen padat."
+    },
+    {
+        q: "Seseorang yang mendapatkan suntikan zat antibodi siap pakai (serum) setelah digigit oleh ular kobra dikategorikan telah menerima bentuk...",
+        options: [
+            "Kekebalan Aktif Alami",
+            "Kekebalan Aktif Buatan",
+            "Kekebalan Pasif Alami",
+            "Kekebalan Pasif Buatan",
+            "Kekebalan Nonspesifik Bawaan"
+        ],
+        correct: 3,
+        exp: "Karena tubuh langsung diberi antibodi jadi (bukan buatan tubuh sendiri) lewat intervensi medis/suntikan, maka sifatnya kekebalan pasif buatan."
+    },
+    {
+        q: "Sel Natural Killer (NK) sangat jeli berpatroli di dalam tubuh. Sel NK akan langsung mengeksekusi sel mutan atau sel kanker yang kedapatan...",
+        options: [
+            "Memiliki terlalu banyak molekul MHC Kelas I",
+            "Kehilangan atau tidak mengekspresikan molekul MHC di permukaannya",
+            "Memproduksi antibodi jenis IgD",
+            "Mengeluarkan cairan sitokin terlalu banyak",
+            "Mengalami pembengkakan sel secara necrosis"
+        ],
+        correct: 1,
+        exp: "Sel tubuh normal memajang MHC. Sel kanker sering menyembunyikan MHC untuk mengelabui sel T, namun sel tanpa MHC ini justru akan langsung dibantai oleh sel NK."
+    },
+    {
+        q: "Perhatikan karakteristik kematian sel berikut:\n- Sel membengkak lalu lisis (pecah)\n- Membutuhkan energi (ATP aktif)\n- Memicu peradangan akut di sekitar jaringan\n- Terjadi akibat cedera fisik, infeksi kuman, atau racun\n\nKarakteristik yang mencerminkan peristiwa Nekrosis (Necrosis) ditunjukkan oleh...",
+        options: [
+            "Semua poin di atas benar",
+            "Sel membengkak, memicu peradangan, dan akibat cedera",
+            "Sel menyusut, butuh energi, tanpa peradangan",
+            "Hanya poin butuh energi yang benar",
+            "Terjadi secara teratur dan terkontrol tanpa peradangan"
+        ],
+        correct: 1,
+        exp: "Nekrosis adalah kematian sel karena kecelakaan/cedera. Sel membengkak, pecah, dan mengeluarkan isinya yang memicu peradangan. Nekrosis bersifat pasif (tidak butuh ATP)."
+    },
+    {
+        q: "Pada kelainan Diabetes Melitus Tipe 1, kerusakan organ terjadi karena sistem kekebalan tubuh keliru menganggap sel normal sebagai musuh, yaitu dengan menyerang...",
+        options: [
+            "Sel Beta Pankreas penghasil hormon insulin",
+            "Reseptor Asetilkolin pada sambungan otot-saraf",
+            "Lapisan selubung mielin pada kapiler saraf",
+            "Sendi dan tulang rawan ekstremitas",
+            "Gluten protein di dinding usus halus"
+        ],
+        correct: 0,
+        exp: "Diabetes Tipe 1 adalah penyakit autoimun di mana sel T menghancurkan sel beta pankreas, membuat tubuh kehilangan pabrik pembuat insulin."
+    },
+    {
+        q: "Seorang pasien didiagnosis menderita Miastenia Gravis. Kondisi otot tubuhnya menjadi sangat lemas akibat dari adanya autoantibodi yang bekerja dengan cara...",
+        options: [
+            "Menghancurkan jalinan aktin miosin di dalam otot",
+            "Memblokir atau merusak Reseptor Asetilkolin (ACh) di sambungan saraf-otot",
+            "Mengikis lapisan mielin pembungkus akson saraf penggerak",
+            "Mengurangi produksi zat besi di dalam aliran darah otot",
+            "Memicu apoptosis massal pada jaringan otot lurik"
+        ],
+        correct: 1,
+        exp: "Pada Miastenia Gravis, perintah gerak dari otak sampai ke ujung saraf, tetapi tidak bisa ditangkap oleh otot karena reseptor asetilkolinnya diblokir oleh autoantibodi."
+    },
+    {
+        q: "Penyakit autoimun kronis di mana sistem imun merusak selubung mielin pada kapiler saraf sehingga jalannya hantaran impuls saraf menjadi lambat dinamakan...",
+        options: [
+            "Rheumatoid Arthritis",
+            "Multiple Sclerosis",
+            "Psoriasis",
+            "Penyakit Celiac",
+            "Penyakit Graves"
+        ],
+        correct: 1,
+        exp: "Multiple Sclerosis menyerang selubung mielin sistem saraf pusat, menyebabkan gangguan koordinasi akibat lambatnya transmisi impuls saraf."
+    },
+    {
+        q: "Mengapa jenis Vaksin Mati (Inactivated Vaccine) seperti vaksin Polio Salk atau Rabies membutuhkan pemberian booster (suntikan berulang)?",
+        options: [
+            "Karena antigen mati dapat hidup kembali dan bermutasi",
+            "Karena sifatnya kurang imunogenik sehingga memori imun cepat memudar tanpa stimulasi ulang",
+            "Karena mengandung racun toksoid yang sangat berbahaya",
+            "Karena langsung disaring oleh organ limpa dalam hitungan jam",
+            "Karena hanya memicu imunitas seluler tanpa memicu sel B"
+        ],
+        correct: 1,
+        exp: "Vaksin mati aman karena patogennya mati total, tetapi respons imun yang dihasilkan lebih lemah (kurang imunogenik), jadi butuh booster agar proteksi bertahan lama."
+    },
+    {
+        q: "Jenis vaksin yang dibuat dengan hanya mengambil komponen kecil kuman (seperti protein atau kapsul luar) yang mengandung epitop spesifik tanpa menyertakan kuman utuh sama sekali disebut...",
+        options: [
+            "Vaksin Hidup (Attenuated)",
+            "Vaksin Toksoid",
+            "Vaksin Subunit (Aselular)",
+            "Vaksin Vektor Virus",
+            "Vaksin Rekombinan"
+        ],
+        correct: 2,
+        exp: "Vaksin Subunit (Aselular) hanya mengambil 'potongan penanda' (epitop) yang paling memicu imun, sehingga profil keamanannya sangat tinggi dan minim efek samping."
+    },
+    {
+        q: "Bakteri tertentu memiliki selubung luar berupa lapisan gula (polisakarida) yang licin sehingga luput dari deteksi sistem imun anak-anak. Untuk mengatasinya, dibuatlah Vaksin Konjugat, yaitu dengan cara...",
+        options: [
+            "Mematikan bakteri memakai cairan formalin konsentrasi tinggi",
+            "Mengikatkan potongan gula bakteri tersebut pada protein kuat yang mudah dikenali tubuh",
+            "Menyisipkan gen bakteri ke dalam sel ragi rekombinan",
+            "Memasukkan materi genetik RNA bakteri ke dalam tubuh",
+            "Menggunakan virus tidak berbahaya sebagai kurir pengantar"
+        ],
+        correct: 1,
+        exp: "Vaksin konjugat mengawinkan molekul gula kuman yang 'tidak terlihat' dengan protein pembawa yang mencolok agar sistem imun mendeteksi dan melawannya."
+    },
+    {
+        q: "Berdasarkan rute logistik sirkulasi tubuh, urutan jalur aliran cairan limfa yang benar setelah keluar dari Kelenjar Limfa (Nodus Limfe) adalah...",
+        options: [
+            "Kapiler limfa -> Cairan interstitial -> Jantung",
+            "Trunkus limfa utama -> Vena subklavia -> Vena kava superior -> Atrium kanan jantung",
+            "Vena kava superior -> Trunkus limfa -> Vena subklavia -> Paru-paru",
+            "Tonsil -> Limpa -> Pembuluh limfe besar -> Jantung",
+            "Duktus limfatikus dekstra -> Sel B plasma -> Jantung"
+        ],
+        correct: 1,
+        exp: "Alur lengkap: Cairan Jaringan -> Kapiler -> Pembuluh Besar -> Kelenjar Limfa -> Trunkus Limfa Utama -> Vena Subklavia -> Vena Kava Superior -> Atrium Kanan Jantung."
+    },
+    {
+        q: "Manakah di bawah ini yang tergolong ke dalam organ limfoid primer, yaitu tempat di mana sel-sel limfosit mengalami proses pematangan?",
+        options: [
+            "Tonsil dan Limpa",
+            "Nodus Limfe dan Apendiks",
+            "Sumsum Tulang dan Kelenjar Timus",
+            "Usus Buntu dan Pembuluh Limfe",
+            "Duktus Limfatikus Sinistra dan Dekstra"
+        ],
+        correct: 2,
+        exp: "Organ limfoid primer tempat sel imun matang adalah Sumsum Tulang (pematangan sel B) dan Kelenjar Timus (pematangan sel T)."
+    },
+    {
+        q: "Saluran limfa utama tubuh yang bertugas menampung dan mengalirkan kembali cairan limfa dari seluruh area tubuh, KECUALI bagian kuadran kanan atas, adalah...",
+        options: [
+            "Duktus Limfatikus Dekstra",
+            "Duktus Limfatikus Sinistra",
+            "Trunkus Bronkomediastinal",
+            "Kapiler Limfa Perifer",
+            "Vena Subklavia Dekstra"
+        ],
+        correct: 1,
+        exp: "Duktus Limfatikus Sinistra (Thoracicus) mengalirkan cairan limfa dari seluruh tubuh kecuali kuadran kanan atas. Kuadran kanan atas diurus oleh Duktus Limfatikus Dekstra."
+    }
+];
+
+const quizWrapper = document.getElementById('quiz-wrapper');
+let score = 0;
+let answeredCount = 0;
+
+quizData.forEach((data, index) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    
+    const qText = document.createElement('div');
+    qText.className = 'question-text';
+    qText.innerText = `${index + 1}. ${data.q}`;
+    card.appendChild(qText);
+    
+    const optionsContainer = document.createElement('div');
+    optionsContainer.className = 'options-container';
+    
+    const buttons = [];
+    
+    data.options.forEach((opt, optIndex) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = `${String.fromCharCode(65 + optIndex)}. ${opt}`;
+        
+        btn.onclick = () => {
+            // Disable all buttons in this question card
+            buttons.forEach(b => b.disabled = true);
+            
+            // Show explanation
+            expDiv.style.display = 'block';
+            
+            // Check answer
+            if (optIndex === data.correct) {
+                btn.classList.add('correct');
+                score++;
+                document.getElementById('score').innerText = score;
+            } else {
+                btn.classList.add('wrong');
+                buttons[data.correct].classList.add('correct');
+            }
+        };
+        
+        optionsContainer.appendChild(btn);
+        buttons.push(btn);
+    });
+    
+    card.appendChild(optionsContainer);
+    
+    const expDiv = document.createElement('div');
+    expDiv.className = 'explanation';
+    expDiv.innerHTML = `<strong>Pembahasan:</strong> ${data.exp}`;
+    card.appendChild(expDiv);
+    
+    quizWrapper.appendChild(card);
+});
+</script>
+
+</body>
+</html>
